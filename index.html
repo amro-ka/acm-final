@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACMP Club - UDST | Advanced Gamified Learning Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Particle Background -->
+    <div class="particles-bg" id="particles-bg"></div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-glass-card">
+                <div class="login-header">
+                    <div class="acmp-logo">
+                        <div class="logo-icon animated-logo">🎓</div>
+                        <h1 class="gradient-text">ACMP Club</h1>
+                        <p class="subtitle">University of Doha for Science & Technology</p>
+                        <div class="tagline">Where Learning Becomes an Adventure</div>
+                    </div>
+                </div>
+                <form class="login-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="email" class="form-label">UDST Email</label>
+                        <input type="email" id="email" class="modern-input" placeholder="your.email@udst.edu.qa" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" class="modern-input" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="modern-btn primary-gradient">
+                        <span>🚀 Sign In with UDST SSO</span>
+                    </button>
+                    <div class="demo-credentials">
+                        <p class="demo-title">🎮 Try Demo Accounts:</p>
+                        <div class="demo-accounts">
+                            <button type="button" class="demo-btn student-demo" onclick="fillDemoCredentials('student')">
+                                👨‍💻 Student Demo
+                                <small>ahmed.rashid@udst.edu.qa</small>
+                            </button>
+                            <button type="button" class="demo-btn admin-demo" onclick="fillDemoCredentials('admin')">
+                                👩‍💼 Admin Demo
+                                <small>fatima.kuwari@udst.edu.qa</small>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="page hidden">
+        <!-- Top Navigation Bar -->
+        <nav class="modern-navbar">
+            <div class="nav-brand">
+                <span class="nav-logo animated-logo">🎓</span>
+                <div class="brand-text">
+                    <span class="nav-title gradient-text">ACMP Club</span>
+                    <span class="nav-subtitle">Gamified Learning</span>
+                </div>
+            </div>
+            
+            <div class="nav-center">
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="🔍 Search courses, events, users..." id="globalSearch">
+                    <div class="search-results" id="searchResults"></div>
+                </div>
+            </div>
+
+            <div class="nav-links">
+                <a href="#" class="nav-link active" data-page="dashboard">
+                    <span class="nav-icon">📊</span>Dashboard
+                </a>
+                <a href="#" class="nav-link" data-page="courses">
+                    <span class="nav-icon">📚</span>Courses
+                </a>
+                <a href="#" class="nav-link" data-page="events">
+                    <span class="nav-icon">🎪</span>Events
+                </a>
+                <a href="#" class="nav-link" data-page="community">
+                    <span class="nav-icon">👥</span>Community
+                </a>
+                <a href="#" class="nav-link" data-page="profile">
+                    <span class="nav-icon">👤</span>Profile
+                </a>
+                <a href="#" class="nav-link admin-only hidden" data-page="admin">
+                    <span class="nav-icon">⚙️</span>Admin
+                </a>
+            </div>
+
+            <div class="nav-user">
+                <div class="streak-display">
+                    <span class="streak-fire">🔥</span>
+                    <span class="streak-count" id="streakCount">23</span>
+                </div>
+                <div class="xp-display">
+                    <span class="xp-icon">⭐</span>
+                    <span class="xp-value" id="userXP">2350 XP</span>
+                </div>
+                <div class="notifications-btn" onclick="toggleNotifications()">
+                    <span class="notification-icon">🔔</span>
+                    <span class="notification-badge" id="notificationBadge">3</span>
+                </div>
+                <div class="user-profile" onclick="toggleUserMenu()">
+                    <div class="user-avatar" id="userAvatar">👨‍💻</div>
+                    <div class="user-info">
+                        <span class="user-name" id="navUserName">Ahmed</span>
+                        <span class="user-level">Level <span id="navUserLevel">7</span></span>
+                    </div>
+                </div>
+                <button class="modern-btn secondary-outline" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Notifications Panel -->
+        <div class="notifications-panel hidden" id="notificationsPanel">
+            <div class="notifications-header">
+                <h3>🔔 Notifications</h3>
+                <button class="btn-close" onclick="toggleNotifications()">✕</button>
+            </div>
+            <div class="notifications-list" id="notificationsList">
+                <!-- Notifications will be populated here -->
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="main-content active-page">
+            <div class="container">
+                <div class="dashboard-welcome">
+                    <div class="welcome-card glass-card">
+                        <div class="welcome-content">
+                            <h1 class="welcome-title">Welcome back, <span id="userName" class="gradient-text">Ahmed</span>! 🚀</h1>
+                            <p class="welcome-subtitle">Ready to continue your learning adventure?</p>
+                            <div class="welcome-stats">
+                                <div class="welcome-stat">
+                                    <span class="stat-number" id="totalCoursesCompleted">2</span>
+                                    <span class="stat-label">Courses Completed</span>
+                                </div>
+                                <div class="welcome-stat">
+                                    <span class="stat-number" id="totalEventsAttended">8</span>
+                                    <span class="stat-label">Events Attended</span>
+                                </div>
+                                <div class="welcome-stat">
+                                    <span class="stat-number" id="totalBadges">5</span>
+                                    <span class="stat-label">Badges Earned</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="welcome-visual">
+                            <div class="level-ring">
+                                <div class="level-progress" style="--progress: 78%"></div>
+                                <div class="level-content">
+                                    <span class="level-number" id="userLevel">7</span>
+                                    <span class="level-label">Level</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- XP Progress Card -->
+                    <div class="glass-card xp-card">
+                        <div class="card-header">
+                            <h3>⚡ Experience Points</h3>
+                            <div class="xp-multiplier">×2.3 Streak Bonus</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="xp-visual">
+                                <div class="xp-circle">
+                                    <svg class="xp-ring" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="40" class="xp-ring-bg"/>
+                                        <circle cx="50" cy="50" r="40" class="xp-ring-progress" style="--progress: 78%"/>
+                                    </svg>
+                                    <div class="xp-content">
+                                        <span class="xp-current" id="currentXP">2350</span>
+                                        <span class="xp-divider">/</span>
+                                        <span class="xp-next" id="nextLevelXP">3000</span>
+                                    </div>
+                                </div>
+                                <div class="xp-details">
+                                    <p class="xp-remaining">650 XP to level <span id="nextLevel">8</span></p>
+                                    <div class="recent-xp">
+                                        <span class="recent-xp-label">Today:</span>
+                                        <span class="recent-xp-value">+150 XP</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daily Challenge Card -->
+                    <div class="glass-card challenge-card">
+                        <div class="card-header">
+                            <h3>🎯 Daily Challenge</h3>
+                            <div class="challenge-timer" id="challengeTimer">18:45:32</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="challenge-info">
+                                <h4 id="challengeTitle">Python Problem Solving</h4>
+                                <p id="challengeDescription">Solve today's coding challenge to maintain your streak!</p>
+                                <div class="challenge-rewards">
+                                    <span class="reward-xp">+25 XP</span>
+                                    <span class="reward-streak">Maintain Streak</span>
+                                </div>
+                            </div>
+                            <button class="modern-btn challenge-btn" onclick="startDailyChallenge()">
+                                ⚡ Start Challenge
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Learning Streak Card -->
+                    <div class="glass-card streak-card">
+                        <div class="card-header">
+                            <h3>🔥 Learning Streak</h3>
+                            <div class="streak-status">On Fire!</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="streak-visual">
+                                <div class="streak-number" id="streakDays">23</div>
+                                <div class="streak-label">Days</div>
+                            </div>
+                            <div class="streak-calendar">
+                                <div class="calendar-week" id="streakCalendar">
+                                    <!-- Calendar will be populated by JS -->
+                                </div>
+                            </div>
+                            <div class="streak-motivation">
+                                <p>🎊 Amazing! 7 more days for the 30-day streak badge</p>
+                                <div class="streak-protection">
+                                    <span class="protection-icon">🛡️</span>
+                                    <span>Streak Protection: 2 shields</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions Card -->
+                    <div class="glass-card quick-actions-card">
+                        <div class="card-header">
+                            <h3>⚡ Quick Actions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="action-grid">
+                                <button class="action-btn" onclick="showPage('courses')">
+                                    <span class="action-icon">📚</span>
+                                    <span class="action-label">Browse Courses</span>
+                                </button>
+                                <button class="action-btn" onclick="showPage('events')">
+                                    <span class="action-icon">🎪</span>
+                                    <span class="action-label">Join Events</span>
+                                </button>
+                                <button class="action-btn" onclick="showPage('community')">
+                                    <span class="action-icon">👥</span>
+                                    <span class="action-label">Community</span>
+                                </button>
+                                <button class="action-btn" onclick="showModal('goalModal')">
+                                    <span class="action-icon">🎯</span>
+                                    <span class="action-label">Set Goals</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Card -->
+                    <div class="glass-card activity-card">
+                        <div class="card-header">
+                            <h3>📈 Recent Activity</h3>
+                            <button class="btn-link" onclick="showPage('profile')">View All</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="activity-list" id="recentActivity">
+                                <!-- Activity items will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skills Radar Card -->
+                    <div class="glass-card skills-card">
+                        <div class="card-header">
+                            <h3>🎖️ Skill Development</h3>
+                            <button class="btn-link" onclick="showPage('courses')">Improve Skills</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="skills-radar">
+                                <canvas id="skillsRadarChart" width="250" height="250"></canvas>
+                            </div>
+                            <div class="skills-list" id="skillsList">
+                                <!-- Skills will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Courses Page -->
+        <div id="coursesPage" class="main-content">
+            <div class="container">
+                <div class="page-header">
+                    <div class="header-content">
+                        <h1 class="gradient-text">🎓 Course Catalog</h1>
+                        <p>Expand your knowledge and earn rewards</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="view-toggle">
+                            <button class="toggle-btn active" data-view="grid">⊞ Grid</button>
+                            <button class="toggle-btn" data-view="list">☰ List</button>
+                        </div>
+                        <div class="sort-dropdown">
+                            <select class="modern-select" id="courseSort">
+                                <option value="popularity">Most Popular</option>
+                                <option value="xp">Highest XP</option>
+                                <option value="difficulty">Difficulty</option>
+                                <option value="rating">Rating</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="courses-filters">
+                    <div class="filter-section">
+                        <div class="filter-tabs">
+                            <button class="filter-tab active" data-skill="all">🌟 All Courses</button>
+                            <button class="filter-tab" data-skill="Programming">💻 Programming</button>
+                            <button class="filter-tab" data-skill="AI/ML">🤖 AI/ML</button>
+                            <button class="filter-tab" data-skill="Cybersecurity">🛡️ Cybersecurity</button>
+                            <button class="filter-tab" data-skill="Data Science">📊 Data Science</button>
+                            <button class="filter-tab" data-skill="Web Development">🌐 Web Dev</button>
+                        </div>
+                        <div class="difficulty-filter">
+                            <span class="filter-label">Difficulty:</span>
+                            <label class="checkbox-label">
+                                <input type="checkbox" checked data-difficulty="Beginner">
+                                <span class="checkmark beginner"></span>Beginner
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" checked data-difficulty="Intermediate">
+                                <span class="checkmark intermediate"></span>Intermediate
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" checked data-difficulty="Advanced">
+                                <span class="checkmark advanced"></span>Advanced
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="courses-container">
+                    <div class="courses-grid" id="coursesGrid">
+                        <!-- Courses will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Page -->
+        <div id="eventsPage" class="main-content">
+            <div class="container">
+                <div class="page-header">
+                    <div class="header-content">
+                        <h1 class="gradient-text">🎪 Events & Competitions</h1>
+                        <p>Join exciting events and compete with peers</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="event-filters">
+                            <button class="filter-btn active" data-type="all">All Events</button>
+                            <button class="filter-btn" data-type="Competition">🏆 Competitions</button>
+                            <button class="filter-btn" data-type="Workshop">🛠️ Workshops</button>
+                            <button class="filter-btn" data-type="Career">💼 Career</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="events-calendar">
+                    <div class="calendar-header">
+                        <button class="calendar-nav" onclick="previousMonth()">‹</button>
+                        <h3 id="calendarMonth">October 2025</h3>
+                        <button class="calendar-nav" onclick="nextMonth()">›</button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar will be populated by JS -->
+                    </div>
+                </div>
+
+                <div class="events-grid" id="eventsGrid">
+                    <!-- Events will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Community Page -->
+        <div id="communityPage" class="main-content">
+            <div class="container">
+                <div class="page-header">
+                    <div class="header-content">
+                        <h1 class="gradient-text">👥 Community Hub</h1>
+                        <p>Connect, collaborate, and grow together</p>
+                    </div>
+                </div>
+
+                <div class="community-grid">
+                    <!-- Discussion Forums -->
+                    <div class="glass-card forums-card">
+                        <div class="card-header">
+                            <h3>💬 Discussion Forums</h3>
+                            <button class="modern-btn secondary" onclick="showModal('createPostModal')">
+                                + Create Post
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="forums-list" id="forumsList">
+                                <!-- Forums will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Leaderboards -->
+                    <div class="glass-card leaderboard-card">
+                        <div class="card-header">
+                            <h3>🏆 Leaderboards</h3>
+                            <div class="leaderboard-tabs">
+                                <button class="tab-btn active" data-board="xp">XP</button>
+                                <button class="tab-btn" data-board="streak">Streak</button>
+                                <button class="tab-btn" data-board="courses">Courses</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="leaderboard" id="leaderboard">
+                                <!-- Leaderboard will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mentorship Program -->
+                    <div class="glass-card mentorship-card">
+                        <div class="card-header">
+                            <h3>🎓 Mentorship Program</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="mentorship-content">
+                                <p>Connect with experienced peers or share your knowledge</p>
+                                <div class="mentorship-stats">
+                                    <div class="mentor-stat">
+                                        <span class="stat-number">156</span>
+                                        <span class="stat-label">Active Mentors</span>
+                                    </div>
+                                    <div class="mentor-stat">
+                                        <span class="stat-number">89</span>
+                                        <span class="stat-label">Seeking Mentors</span>
+                                    </div>
+                                </div>
+                                <div class="mentorship-actions">
+                                    <button class="modern-btn primary" onclick="findMentor()">Find a Mentor</button>
+                                    <button class="modern-btn secondary" onclick="becomeMentor()">Become a Mentor</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Study Groups -->
+                    <div class="glass-card study-groups-card">
+                        <div class="card-header">
+                            <h3>📚 Study Groups</h3>
+                            <button class="modern-btn secondary" onclick="createStudyGroup()">+ Create Group</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="study-groups-list" id="studyGroupsList">
+                                <!-- Study groups will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profilePage" class="main-content">
+            <div class="container">
+                <div class="profile-hero">
+                    <div class="glass-card profile-header-card">
+                        <div class="profile-cover"></div>
+                        <div class="profile-info">
+                            <div class="profile-avatar-section">
+                                <div class="profile-avatar" id="profileAvatar">👨‍💻</div>
+                                <button class="avatar-edit-btn">📷</button>
+                            </div>
+                            <div class="profile-details">
+                                <h1 id="profileName">Ahmed Al-Rashid</h1>
+                                <p id="profileBio">Computer Science student passionate about AI and web development</p>
+                                <div class="profile-meta">
+                                    <span class="meta-item">🏫 <span id="profileCollege">Computing and IT</span></span>
+                                    <span class="meta-item">📍 <span id="profileLocation">Doha, Qatar</span></span>
+                                    <span class="meta-item">📅 Joined <span id="profileJoinDate">Feb 2025</span></span>
+                                </div>
+                            </div>
+                            <div class="profile-stats-section">
+                                <div class="profile-stat">
+                                    <span class="stat-number" id="profileLevel">7</span>
+                                    <span class="stat-label">Level</span>
+                                </div>
+                                <div class="profile-stat">
+                                    <span class="stat-number" id="profileXP">2350</span>
+                                    <span class="stat-label">Total XP</span>
+                                </div>
+                                <div class="profile-stat">
+                                    <span class="stat-number" id="profileStreak">23</span>
+                                    <span class="stat-label">Day Streak</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-content">
+                    <!-- Achievements & Badges -->
+                    <div class="glass-card achievements-card">
+                        <div class="card-header">
+                            <h3>🏆 Achievements & Badges</h3>
+                            <div class="badge-filter">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="earned">Earned</button>
+                                <button class="filter-btn" data-filter="locked">Locked</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="badges-showcase" id="badgesShowcase">
+                                <!-- Badges will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Overview -->
+                    <div class="glass-card progress-card">
+                        <div class="card-header">
+                            <h3>📈 Learning Progress</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="progress-overview">
+                                <div class="progress-chart">
+                                    <canvas id="progressChart" width="300" height="200"></canvas>
+                                </div>
+                                <div class="progress-details">
+                                    <div class="progress-item">
+                                        <span class="progress-icon">📚</span>
+                                        <div class="progress-info">
+                                            <span class="progress-label">Courses Completed</span>
+                                            <span class="progress-value">2 / 6</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: 33%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="progress-item">
+                                        <span class="progress-icon">🎪</span>
+                                        <div class="progress-info">
+                                            <span class="progress-label">Events Attended</span>
+                                            <span class="progress-value">8</span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-item">
+                                        <span class="progress-icon">💬</span>
+                                        <div class="progress-info">
+                                            <span class="progress-label">Forum Posts</span>
+                                            <span class="progress-value">23</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Learning Timeline -->
+                    <div class="glass-card timeline-card">
+                        <div class="card-header">
+                            <h3>🗓️ Learning Journey</h3>
+                            <div class="timeline-filter">
+                                <button class="filter-btn active" data-period="all">All Time</button>
+                                <button class="filter-btn" data-period="month">This Month</button>
+                                <button class="filter-btn" data-period="week">This Week</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="learning-timeline" id="learningTimeline">
+                                <!-- Timeline will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="adminPage" class="main-content">
+            <div class="container">
+                <div class="page-header">
+                    <div class="header-content">
+                        <h1 class="gradient-text">⚙️ Admin Dashboard</h1>
+                        <p>Manage platform content and monitor engagement</p>
+                    </div>
+                </div>
+
+                <div class="admin-overview">
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-content">
+                                <span class="stat-number">1,456</span>
+                                <span class="stat-label">Total Users</span>
+                                <span class="stat-change positive">+12% this month</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📈</div>
+                            <div class="stat-content">
+                                <span class="stat-number">1,023</span>
+                                <span class="stat-label">Active Users</span>
+                                <span class="stat-change positive">+8% this month</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📚</div>
+                            <div class="stat-content">
+                                <span class="stat-number">2,847</span>
+                                <span class="stat-label">Completed Courses</span>
+                                <span class="stat-change positive">+15% this month</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🎪</div>
+                            <div class="stat-content">
+                                <span class="stat-number">2,156</span>
+                                <span class="stat-label">Event Attendance</span>
+                                <span class="stat-change positive">+22% this month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-grid">
+                    <!-- Analytics Chart -->
+                    <div class="glass-card analytics-card">
+                        <div class="card-header">
+                            <h3>📊 Platform Analytics</h3>
+                            <div class="chart-controls">
+                                <button class="chart-btn active" data-metric="users">Users</button>
+                                <button class="chart-btn" data-metric="xp">XP Earned</button>
+                                <button class="chart-btn" data-metric="engagement">Engagement</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container" style="position: relative; height: 350px;">
+                                <canvas id="analyticsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Management -->
+                    <div class="glass-card content-management-card">
+                        <div class="card-header">
+                            <h3>📚 Content Management</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="management-grid">
+                                <button class="management-btn" onclick="showModal('addCourseModal')">
+                                    <span class="btn-icon">➕</span>
+                                    <span class="btn-text">Add Course</span>
+                                </button>
+                                <button class="management-btn" onclick="showModal('addEventModal')">
+                                    <span class="btn-icon">🎪</span>
+                                    <span class="btn-text">Add Event</span>
+                                </button>
+                                <button class="management-btn" onclick="manageBadges()">
+                                    <span class="btn-icon">🏆</span>
+                                    <span class="btn-text">Manage Badges</span>
+                                </button>
+                                <button class="management-btn" onclick="manageUsers()">
+                                    <span class="btn-icon">👥</span>
+                                    <span class="btn-text">User Management</span>
+                                </button>
+                            </div>
+                            
+                            <div class="recent-activities">
+                                <h4>Recent Activities</h4>
+                                <div class="activity-item">
+                                    <span class="activity-icon">📚</span>
+                                    <span class="activity-text">New course "Advanced React" published</span>
+                                    <span class="activity-time">2 hours ago</span>
+                                </div>
+                                <div class="activity-item">
+                                    <span class="activity-icon">🎪</span>
+                                    <span class="activity-text">Hackathon registration opened</span>
+                                    <span class="activity-time">5 hours ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Engagement -->
+                    <div class="glass-card engagement-card">
+                        <div class="card-header">
+                            <h3>👥 User Engagement</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="engagement-metrics">
+                                <div class="metric-item">
+                                    <span class="metric-label">Avg. Session Time</span>
+                                    <span class="metric-value">22.3 min</span>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Course Completion Rate</span>
+                                    <span class="metric-value">78.5%</span>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 78.5%"></div>
+                                    </div>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Forum Engagement</span>
+                                    <span class="metric-value">89.2%</span>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 89.2%"></div>
+                                    </div>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">User Retention</span>
+                                    <span class="metric-value">82.7%</span>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 82.7%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="addCourseModal" class="modal hidden">
+        <div class="modal-overlay" onclick="hideModal('addCourseModal')"></div>
+        <div class="modal-content glass-modal">
+            <div class="modal-header">
+                <h2>➕ Add New Course</h2>
+                <button class="modal-close" onclick="hideModal('addCourseModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form class="modern-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Course Title</label>
+                            <input type="text" class="modern-input" placeholder="Enter course title">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Instructor</label>
+                            <input type="text" class="modern-input" placeholder="Instructor name">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="modern-input" rows="3" placeholder="Course description"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">XP Reward</label>
+                            <input type="number" class="modern-input" placeholder="XP points">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Duration</label>
+                            <input type="text" class="modern-input" placeholder="e.g., 4 weeks">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Difficulty</label>
+                            <select class="modern-select">
+                                <option>Beginner</option>
+                                <option>Intermediate</option>
+                                <option>Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Skills</label>
+                        <div class="skills-checkboxes">
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="Programming">
+                                <span class="checkmark"></span>Programming
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="AI/ML">
+                                <span class="checkmark"></span>AI/ML
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" value="Data Science">
+                                <span class="checkmark"></span>Data Science
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="modern-btn secondary" onclick="hideModal('addCourseModal')">Cancel</button>
+                <button class="modern-btn primary" onclick="addCourse()">Create Course</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addEventModal" class="modal hidden">
+        <div class="modal-overlay" onclick="hideModal('addEventModal')"></div>
+        <div class="modal-content glass-modal">
+            <div class="modal-header">
+                <h2>🎪 Add New Event</h2>
+                <button class="modal-close" onclick="hideModal('addEventModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form class="modern-form">
+                    <div class="form-group">
+                        <label class="form-label">Event Title</label>
+                        <input type="text" class="modern-input" placeholder="Enter event title">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="modern-input" rows="3" placeholder="Event description"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Date & Time</label>
+                            <input type="datetime-local" class="modern-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Type</label>
+                            <select class="modern-select">
+                                <option>Competition</option>
+                                <option>Workshop</option>
+                                <option>Career</option>
+                                <option>Social</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="modern-input" placeholder="Event location">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Max Participants</label>
+                            <input type="number" class="modern-input" placeholder="Maximum participants">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">XP Reward</label>
+                        <input type="number" class="modern-input" placeholder="XP reward for attendance">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="modern-btn secondary" onclick="hideModal('addEventModal')">Cancel</button>
+                <button class="modern-btn primary" onclick="addEvent()">Create Event</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading amazing content...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
